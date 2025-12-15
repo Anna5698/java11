@@ -1,7 +1,6 @@
 package ru.netology.afisha;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class AfishaManagerTest {
@@ -14,8 +13,8 @@ class AfishaManagerTest {
         manager.add(movie);
 
         Movie[] all = manager.findAll();
-        assertEquals(1, all.length);
-        assertEquals("Бладшот", all[0].getTitle());
+        Movie[] expected = new Movie[]{new Movie("Бладшот")};
+        assertArrayEquals(expected, all);
     }
 
     @Test
@@ -26,9 +25,11 @@ class AfishaManagerTest {
         manager.add(new Movie("Вперёд"));
 
         Movie[] all = manager.findAll();
-        assertEquals(2, all.length);
-        assertEquals("Бладшот", all[0].getTitle());
-        assertEquals("Вперёд", all[1].getTitle());
+        Movie[] expected = new Movie[]{
+                new Movie("Бладшот"),
+                new Movie("Вперёд")
+        };
+        assertArrayEquals(expected, all);
     }
 
     @Test
@@ -43,9 +44,14 @@ class AfishaManagerTest {
         manager.add(new Movie("Тролли. Мировой тур"));
 
         Movie[] last = manager.findLast();
-        assertEquals(5, last.length);
-        assertEquals("Тролли. Мировой тур", last[0].getTitle());
-        assertEquals("Человек-невидимка", last[1].getTitle());
+        Movie[] expected = new Movie[]{
+                new Movie("Тролли. Мировой тур"),
+                new Movie("Человек-невидимка"),
+                new Movie("Джентельмены"),
+                new Movie("Отель Белград"),
+                new Movie("Вперёд")
+        };
+        assertArrayEquals(expected, last);
     }
 
     @Test
@@ -58,10 +64,12 @@ class AfishaManagerTest {
         manager.add(new Movie("Джентельмены"));
 
         Movie[] last = manager.findLast();
-        assertEquals(3, last.length);
-        assertEquals("Джентельмены", last[0].getTitle());
-        assertEquals("Отель Белград", last[1].getTitle());
-        assertEquals("Вперёд", last[2].getTitle());
+        Movie[] expected = new Movie[]{
+                new Movie("Джентельмены"),
+                new Movie("Отель Белград"),
+                new Movie("Вперёд")
+        };
+        assertArrayEquals(expected, last);
     }
 
     @Test
@@ -72,9 +80,11 @@ class AfishaManagerTest {
         manager.add(new Movie("Вперёд"));
 
         Movie[] last = manager.findLast();
-        assertEquals(2, last.length);
-        assertEquals("Вперёд", last[0].getTitle());
-        assertEquals("Бладшот", last[1].getTitle());
+        Movie[] expected = new Movie[]{
+                new Movie("Вперёд"),
+                new Movie("Бладшот")
+        };
+        assertArrayEquals(expected, last);
     }
 
     @Test
@@ -82,6 +92,75 @@ class AfishaManagerTest {
         AfishaManager manager = new AfishaManager();
 
         Movie[] last = manager.findLast();
-        assertEquals(0, last.length);
+        Movie[] expected = new Movie[0];
+        assertArrayEquals(expected, last);
+    }
+
+    @Test
+    void shouldCreateManagerWithDefaultLimit() {
+        AfishaManager manager = new AfishaManager();
+        Movie[] emptyArray = new Movie[0];
+        assertArrayEquals(emptyArray, manager.findAll());
+    }
+
+    @Test
+    void shouldCreateManagerWithCustomLimit() {
+        AfishaManager manager = new AfishaManager(7);
+        Movie[] emptyArray = new Movie[0];
+        assertArrayEquals(emptyArray, manager.findAll());
+    }
+
+    @Test
+    void shouldReturnCorrectOrderForFindAll() {
+        AfishaManager manager = new AfishaManager();
+
+        manager.add(new Movie("Фильм 1"));
+        manager.add(new Movie("Фильм 2"));
+        manager.add(new Movie("Фильм 3"));
+
+        Movie[] all = manager.findAll();
+        Movie[] expected = new Movie[]{
+                new Movie("Фильм 1"),
+                new Movie("Фильм 2"),
+                new Movie("Фильм 3")
+        };
+
+        assertArrayEquals(expected, all);
+    }
+
+    @Test
+    void shouldReturnExactLimit() {
+        AfishaManager manager = new AfishaManager(5);
+
+        // Добавляем ровно 5 фильмов
+        manager.add(new Movie("Фильм 1"));
+        manager.add(new Movie("Фильм 2"));
+        manager.add(new Movie("Фильм 3"));
+        manager.add(new Movie("Фильм 4"));
+        manager.add(new Movie("Фильм 5"));
+
+        Movie[] last = manager.findLast();
+        Movie[] expected = new Movie[]{
+                new Movie("Фильм 5"),
+                new Movie("Фильм 4"),
+                new Movie("Фильм 3"),
+                new Movie("Фильм 2"),
+                new Movie("Фильм 1")
+        };
+
+        assertArrayEquals(expected, last);
+
+        // Добавляем еще один
+        manager.add(new Movie("Фильм 6"));
+        last = manager.findLast();
+        expected = new Movie[]{
+                new Movie("Фильм 6"),
+                new Movie("Фильм 5"),
+                new Movie("Фильм 4"),
+                new Movie("Фильм 3"),
+                new Movie("Фильм 2")
+        };
+
+        assertArrayEquals(expected, last);
     }
 }
